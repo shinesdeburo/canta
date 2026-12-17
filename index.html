@@ -53,6 +53,10 @@ main{max-width:1100px;margin:auto;padding:16px}
 .ch:hover{transform:translateY(-4px) rotate(-1deg);border-color:var(--c)}
 .av{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:color-mix(in srgb,var(--c) 30%,transparent);border:4px solid var(--c)}
 .ch b{font:800 22px 'Baloo 2'}.ch small{opacity:.75}
+button{text-transform:uppercase}
+.mn{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:6px}
+.mn button{background:var(--card);border:3px solid var(--line);border-left:12px solid var(--c);border-radius:24px;padding:22px 14px;font:800 clamp(20px,2.6vw,26px) 'Baloo 2',sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;line-height:1.1;transition:transform .15s}
+.mn button:hover{transform:translateY(-3px)}.mn .ic{font-size:54px;line-height:1}
 .lead{font-size:19px;margin:0 0 14px}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px}
 .who{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
@@ -105,11 +109,12 @@ input.rec{display:none}.recd{background:#fff0f3;border-radius:14px;padding:6px 1
 <div id="intro" role="dialog" aria-label="Benvinguda"><div class="img"></div><div class="beam b1"></div><div class="beam b2"></div><div class="curt l"></div><div class="curt r"></div><button class="skip">Salta ⏭</button><button class="go">🎭 Entra al teatre!</button><button class="start">▶ Comença l'espectacle</button></div>
 <main>
  <div class="nav" id="nav">
-  <button data-v="home" class="on">Personatges</button>
-  <button data-v="jocs">Jocs de llengua</button>
-  <button data-v="vestuari">👗 Vestuari</button>
+  <button data-v="menu">🏠 Inici</button>
+  <button data-v="home">🦓 Personatges</button>
+  <button data-v="obra">🎧 Escolta l'obra</button>
+  <button data-v="vestuari">👗 Vestuaris</button>
   <button data-v="cancons">🎵 Cançons</button>
-  <button data-v="obra">📖 Escolta l'obra</button>
+  <button data-v="jocs">🎲 Jocs</button>
  </div>
  <section id="view"></section>
  <p class="note">Els diàlegs són del guió de l'obra. Les estrelles es guarden en aquest navegador.</p>
@@ -174,13 +179,16 @@ const allLines=C.flatMap(c=>lines(c.k).map(l=>({...l,who:c})));
 function nav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 
+function menu(){nav('menu');stopAll();
+ V.innerHTML=`<div class="mn">${[['home','🦓','Personatges','#e0567a'],['obra','🎧','Escolta l\'obra','#3a8bd6'],['vestuari','👗','Vestuaris','#9b5de5'],['cancons','🎵','Cançons','#f29b12'],['jocs','🎲','Jocs','#2bb673']].map(([v,i,l,c])=>`<button data-m="${v}" style="--c:${c}"><span class="ic">${i}</span>${l}</button>`).join('')}</div>`;
+ V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.m})}
 function home(){nav('home');
  V.innerHTML=`<p class="lead">Tria el teu personatge per descobrir com és i assajar els teus diàlegs.</p><div class="grid">${C.map((c,i)=>`<button class="ch" style="--c:${c.c}" data-i="${i}"><span class="av">${c.e}</span><b>${esc(c.n)}</b><small>${esc(c.a)}</small></button>`).join('')}</div>`;
  V.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{location.hash='p'+b.dataset.i});}
 
 function person(i,tab='qui'){nav('');const c=C[i];
  V.innerHTML=`<div class="panel" style="--c:${c.c}"><div class="who"><span class="av">${c.e}</span><div><h2 style="font-size:clamp(32px,6vw,48px);color:${c.c}">${esc(c.n)}</h2><div>${esc(c.a)} · ${lines(c.k).length} frases a l'obra</div></div></div>
- <div class="tabs">${[['qui','Qui soc?'],['dia','Els meus diàlegs'],['fal','La paraula que falta'],['ord','Ordena la frase'],['ves','👗 El meu vestuari']].map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}<button data-t="back" class="btn2">← Tots els personatges</button></div><div id="tb"></div></div>`;
+ <div class="tabs">${[['qui','Qui soc?'],['dia','Practica'],['fal','La paraula que falta'],['ord','Ordena la frase'],['ves','👗 El meu vestuari']].map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}<button data-t="back" class="btn2">← Tots els personatges</button></div><div id="tb"></div></div>`;
  V.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>b.dataset.t==='back'?(location.hash='home'):person(i,b.dataset.t));
  const T=$('#tb');
  if(tab==='ves'){const v=VOX[c.k];T.innerHTML=v?`<p>Aquests són els dos models de vestuari de ${esc(c.n)}. Toca la imatge per veure-la més gran.</p><a href="vest/${v[0]}.jpg" target="_blank" rel="noopener"><img src="vest/${v[0]}.jpg" alt="Vestuari de ${esc(c.n)}: model A i model B" style="width:100%;max-width:620px;border-radius:18px;display:block;margin:10px auto;box-shadow:0 6px 24px rgba(0,0,0,.25)"></a>`:'<p>Encara no hi ha imatge del vestuari.</p>';return}
@@ -269,13 +277,15 @@ const playSeq=async idx=>{stopAll();const tok=PLAY;for(const k of idx){if(tok!==
  await playOne(OBRA[k],tok);if(el)el.classList.remove('on');await new Promise(r=>setTimeout(r,350))}};
 function obra(){nav('obra');stopAll();const col=w=>{const c=C.find(x=>x.k===w);return c?c.c:'var(--ink)'};
  const sc=[];OBRA.forEach((x,k)=>{if(x.h)sc.push({h:k,l:[]});else if(x.w&&sc.length)sc[sc.length-1].l.push(k)});
- V.innerHTML=`<style>.ln{cursor:pointer;border-radius:12px;padding:4px 8px;margin:4px 0;font-size:20px}.ln:hover{background:var(--line)}.ln.on{background:var(--gold);color:#2a1d3a}.ln .sp{opacity:.55;font-size:15px}.stick{position:sticky;top:0;z-index:5;background:var(--card);padding:8px 0}</style>
- <div class="panel"><h2 style="font-size:clamp(30px,6vw,44px)">Camil·la i el gran càsting de la sabana</h2><p>Toca una frase per escoltar-la, o escolta una escena sencera.</p>
- <div class="row stick"><button class="btn" id="ob-all">▶ Escolta tota l'obra</button><button class="btn2" id="ob-st">⏹ Atura</button><button class="btn2" id="ob-pr">🖨️ Imprimeix</button></div><div id="ob"></div></div>`;
- $('#ob').innerHTML=OBRA.map((x,k)=>x.h?`<div class="row" style="margin:26px 0 8px;align-items:center"><h3 style="font-size:26px;margin:0">${esc(x.h)}</h3><button class="btn2" data-sc="${sc.findIndex(s=>s.h===k)}">▶ Escolta l'escena</button></div>`:x.sub?`<h3 style="margin:16px 0 6px;font-size:19px;opacity:.85">${esc(x.sub)}</h3>`:`<p class="t ln" id="ln${k}" data-l="${k}"><b style="color:${col(x.w)}">${esc(x.w)}:</b> ${esc(x.t)} <span class="sp">🔊</span></p>`).join('');
- $('#ob').querySelectorAll('[data-l]').forEach(p=>p.onclick=()=>playSeq([+p.dataset.l]));
+ V.innerHTML=`<style>.ln{cursor:pointer;border-radius:12px;padding:4px 8px;margin:4px 0;font-size:20px}.ln:hover{background:var(--line)}.ln.on{background:var(--gold);color:#2a1d3a}.ln{display:flex;gap:10px;align-items:baseline}.ln .pi{flex:0 0 34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:var(--line);font-size:15px;align-self:center}.ln .pi::before{content:'▶'}.ln.on .pi{background:#2a1d3a;color:var(--gold)}.ln.on .pi::before{content:'⏹'}.ln .tx{flex:1}.stick{position:sticky;top:0;z-index:5;background:var(--card);padding:8px 0}</style>
+ <div class="panel"><h2 style="font-size:clamp(30px,6vw,44px)">Camil·la i el gran càsting de la sabana</h2><p>Toca qualsevol frase i l'obra continuarà sola des d'aquell punt. Torna-la a tocar per aturar-la.</p>
+ <div class="row stick"><button class="btn" id="ob-rs">🎧 Resum de l'obra</button><button class="btn" id="ob-all">▶ Escolta tota l'obra</button><button class="btn2" id="ob-st">⏹ Atura</button><button class="btn2" id="ob-pr">🖨️ Imprimeix</button></div><div id="ob"></div></div>`;
+ $('#ob').innerHTML=OBRA.map((x,k)=>x.h?`<div class="row" style="margin:26px 0 8px;align-items:center"><h3 style="font-size:26px;margin:0">${esc(x.h)}</h3><button class="btn2" data-sc="${sc.findIndex(s=>s.h===k)}">▶ Escolta l'escena</button></div>`:x.sub?`<h3 style="margin:16px 0 6px;font-size:19px;opacity:.85">${esc(x.sub)}</h3>`:`<p class="t ln" id="ln${k}" data-l="${k}"><span class="pi" aria-hidden="true"></span><span class="tx"><b style="color:${col(x.w)}">${esc(x.w)}:</b> ${esc(x.t)}</span></p>`).join('');
+ const ALL=sc.flatMap(s=>s.l);
+ $('#ob').querySelectorAll('[data-l]').forEach(p=>p.onclick=()=>{if(p.classList.contains('on')){stopAll();return}const k=+p.dataset.l;playSeq(ALL.slice(ALL.indexOf(k)))});
+ $('#ob-rs').onclick=()=>{stopAll();const a=new Audio('resum.mp3');CUR=a;a.play().catch(()=>{})};
  $('#ob').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>playSeq(sc[+b.dataset.sc].l));
- $('#ob-all').onclick=()=>playSeq(sc.flatMap(s=>s.l));$('#ob-st').onclick=stopAll;$('#ob-pr').onclick=()=>print()}
+ $('#ob-all').onclick=()=>playSeq(ALL);$('#ob-st').onclick=stopAll;$('#ob-pr').onclick=()=>print()}
 
 (()=>{const I=document.getElementById('intro');let seen=false;try{seen=sessionStorage.getItem('intro')==='1'}catch(e){}
  if(seen){I.remove();return}
@@ -285,12 +295,12 @@ function obra(){nav('obra');stopAll();const col=w=>{const c=C.find(x=>x.k===w);r
  const fade=()=>{const iv=setInterval(()=>{mus.volume=Math.max(0,mus.volume-.08);if(mus.volume<=0){mus.pause();clearInterval(iv)}},80)};
  const close=()=>{try{sessionStorage.setItem('intro','1')}catch(e){}fade();I.classList.add('out');setTimeout(()=>I.remove(),900)};
  I.querySelector('.go').onclick=close;I.querySelector('.skip').onclick=close})();
-const SONGS=[['M1','Un somni gran'],['M2','El vell teatre de la sabana'],['M3','El magnífic Roco'],['M4a','El càsting de la sabana'],['M5a','Audició d\'en Tico'],['M5b','Audició de la Pipa'],['M5d','El ball d\'en Bruno'],['M5g','Assaig general'],['M7','Un somni gran (reprise)'],['M10','Tots podem brillar']];
+const SONGS=[['M1','Un somni gran'],['M2','El vell teatre de la sabana'],['M3','El magnífic Roco'],['M4a','El càsting de la sabana'],['M5a','Audició d\'en Tico'],['M5b','Audició de la Pipa'],['M5d','El ball d\'en Bruno'],['M5g','Assaig general'],['M7','Un somni gran (reprise)'],['M9','Tots podem brillar']];
 const LOCK={"salt": "99c99ed6e4b606652822cdd62230d478", "it": 250000, "chk": "971c3c9f1ec93023eaec49989337455f0712c692255e197445c7d6e0e973"};let SKEY=null;const hx=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const derive=async code=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:hx(LOCK.salt),iterations:LOCK.it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  const c=hx(LOCK.chk);await crypto.subtle.decrypt({name:'AES-GCM',iv:c.slice(0,12)},k,c.slice(12));return k};
-const SURL={};
+const SURL={};const OPEN=9;
 function vestuari(){nav('vestuari');stopAll();
  V.innerHTML=`<div class="panel"><h2 style="font-size:clamp(30px,6vw,44px)">El vestuari de l'obra</h2><p>Cada personatge té dos models, A i B. Toca la imatge per veure-la gran, o tria un personatge.</p>
  <a href="vest/general.jpg" target="_blank" rel="noopener"><img src="vest/general.jpg" alt="Tots els vestuaris de l'obra" style="width:100%;border-radius:16px;display:block;box-shadow:0 6px 24px rgba(0,0,0,.25)"></a>
@@ -302,16 +312,17 @@ function cancons(){nav('cancons');stopAll();
  if(!SKEY){(async()=>{let c=null;try{c=localStorage.getItem('canta-codi')}catch(e){}if(c){try{SKEY=await derive(c);cancons()}catch(e){}}})();
   $('#cl').innerHTML=`<p>Les cançons són només per a les famílies de l'obra. Escriu el codi que t'ha donat l'escola.</p><form id="cf" class="row"><input id="ci" type="password" autocomplete="off" placeholder="Codi" style="font-size:22px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:260px"><button class="btn">🔓 Obre</button></form><div class="msg" id="cm"></div>`;
   $('#cf').onsubmit=async e=>{e.preventDefault();const v=$('#ci').value.trim().toLowerCase();if(!v)return;$('#cm').textContent='Comprovant…';
-   try{SKEY=await derive(v);try{localStorage.setItem('canta-codi',v)}catch(e){}cancons()}catch(err){$('#cm').textContent='Aquest codi no és correcte. Torna-ho a provar.'}};return}
+   try{SKEY=await derive(v);try{localStorage.setItem('canta-codi',v)}catch(e){}cancons()}catch(err){$('#cm').textContent='Aquest codi no és correcte. Torna-ho a provar.'}};
+  $('#cl').insertAdjacentHTML('afterbegin',`<p>Aquesta cançó la pot escoltar tothom:</p><div class="line" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px"><b style="font-family:'Baloo 2';font-size:22px;min-width:3.2em;color:var(--red)">M9</b><span class="t" style="flex:1 1 200px;font-size:21px">Tots podem brillar</span><audio controls controlslist="nodownload" preload="none" src="canco/c10.mp3" style="flex:1 1 260px;max-width:100%"></audio></div><h3>🔒 La resta de cançons</h3>`);return}
  $('#cl').innerHTML=`<p>Escolta les cançons i practica a casa!</p>`+SONGS.map(([n,t],k)=>`<div class="line" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><b style="font-family:'Baloo 2';font-size:22px;min-width:3.2em;color:var(--red)">${n}</b><span class="t" style="flex:1 1 200px;font-size:21px">${esc(t)}</span><span id="sa${k}" style="flex:1 1 260px"><button class="btn" data-sg="${k}">▶ Escolta</button></span></div>`).join('');
- const load=async k=>{if(SURL[k])return SURL[k];const r=await fetch(`canco/c${k+1}.txt`);const d=Uint8Array.from(atob((await r.text()).trim()),ch=>ch.charCodeAt(0));
+ const load=async k=>{if(k===OPEN)return 'canco/c10.mp3';if(SURL[k])return SURL[k];const r=await fetch(`canco/c${k+1}.txt`);const d=Uint8Array.from(atob((await r.text()).trim()),ch=>ch.charCodeAt(0));
   const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},SKEY,d.slice(12));return SURL[k]=URL.createObjectURL(new Blob([p],{type:'audio/mpeg'}))};
  $('#cl').querySelectorAll('[data-sg]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.sg;b.textContent='Carregant…';b.disabled=true;
   try{const u=await load(k);const box=$('#sa'+k);box.innerHTML=`<audio controls controlslist="nodownload" style="width:100%"></audio>`;const au=box.querySelector('audio');au.src=u;
    au.addEventListener('play',()=>$('#cl').querySelectorAll('audio').forEach(x=>x!==au&&x.pause()));au.play().catch(()=>{})}catch(e){b.textContent='No s\'ha pogut carregar';b.disabled=false}})}
 const route=()=>{const h=location.hash.slice(1);if(h!=='obra'&&typeof stopAll==='function')stopAll();
  if(/^p\d+$/.test(h)&&C[+h.slice(1)])person(+h.slice(1));
- else if(h==='jocs')jocs();else if(h==='obra')obra();else if(h==='cancons')cancons();else if(h==='vestuari')vestuari();else if(h.startsWith('joc-'))jocs(h.slice(4));else home();window.scrollTo(0,0)};
+ else if(h==='jocs')jocs();else if(h==='obra')obra();else if(h==='cancons')cancons();else if(h==='vestuari')vestuari();else if(h.startsWith('joc-'))jocs(h.slice(4));else if(h==='home')home();else menu();window.scrollTo(0,0)};
 addEventListener('hashchange',route);route();
 }
 </script>
